@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hospital Login</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0d47a1, #1565c0, #1e88e5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      width: 360px;
+      padding: 30px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      text-align: center;
+      color: white;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #2196f3;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1976d2;
+    }
+
+    .error {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #ffcccc;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <h2>Hospital Admin Login</h2>
+
+  <input type="text" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+
+  <div id="errorMsg" class="error"></div>
+</div>
+
+<script>
+
+  // AUTO REDIRECT IF ALREADY LOGGED IN
+  if (localStorage.getItem("hospital_id")) {
+    window.location.href = "dashboard.html";
+  }
+
+  function login() {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const errorBox = document.getElementById("errorMsg");
+
+    errorBox.innerText = "";
+
+    if (!email || !password) {
+      errorBox.innerText = "Please enter email and password.";
+      return;
+    }
+
+    fetch("http://localhost:3000/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        password,
+        role: "hospital"
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if (data.success) {
+
+        localStorage.setItem("hospital_id", data.hospital_id);
+
+        window.location.href = "dashboard.html";
+
+      } else {
+        errorBox.innerText = "Invalid Email or Password";
+      }
+
+    })
+    .catch(err => {
+      errorBox.innerText = "Server Error";
+    });
+  }
+
+</script>
+
+</body>
+</html>

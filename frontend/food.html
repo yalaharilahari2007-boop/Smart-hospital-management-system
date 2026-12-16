@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Food Recommendation</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial;
+      background: url("food.png") no-repeat center center / cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .glass {
+      width: 380px;
+      padding: 30px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      text-align: center;
+      color: white;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #2196f3;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="glass">
+  <h2>Food Recommendation</h2>
+
+  <input type="number" id="patient_id" placeholder="Patient ID">
+  <input type="text" id="food_type" placeholder="Food Type (Eg: Liquid, Low Sugar)">
+  <textarea id="description" placeholder="Description"></textarea>
+
+  <button onclick="addFood()">Add Recommendation</button>
+  <button onclick="goBack()">Back</button>
+</div>
+
+<script>
+
+if (!localStorage.getItem("hospital_id")) {
+  window.location.href = "login.html";
+}
+
+function addFood() {
+
+  const hospital_id = localStorage.getItem("hospital_id");
+
+  const patient_id = document.getElementById("patient_id").value;
+  const food_type = document.getElementById("food_type").value;
+  const description = document.getElementById("description").value;
+
+  fetch("http://localhost:3000/food", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      patient_id,
+      food_type,
+      description,
+      hospital_id
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert("Food Recommendation Added");
+    } else {
+      alert("Error");
+    }
+  })
+  .catch(err => {
+    alert("Server Error");
+  });
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+</script>
+
+</body>
+</html>

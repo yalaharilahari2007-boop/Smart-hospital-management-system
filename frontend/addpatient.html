@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Patient</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      background: url("patient-bg.jpg") no-repeat center center;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .glass {
+      width: 360px;
+      padding: 30px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      color: white;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #2196f3;
+      color: white;
+    }
+
+    button:hover {
+      background: #1976d2;
+    }
+
+    .back-btn {
+      background: #f44336;
+    }
+
+    .back-btn:hover {
+      background: #d32f2f;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="glass">
+
+  <h2>Add Patient</h2>
+
+  <input type="text" id="name" placeholder="Patient Name">
+  <input type="number" id="age" placeholder="Age">
+  <input type="text" id="disease" placeholder="Disease">
+
+  <button onclick="addPatient()">Add Patient</button>
+  <button class="back-btn" onclick="goBack()">Back</button>
+
+</div>
+
+<script>
+
+if (!localStorage.getItem("hospital_id")) {
+  window.location.href = "login.html";
+}
+
+const hospital_id = localStorage.getItem("hospital_id");
+
+function addPatient() {
+
+  const name = document.getElementById("name").value;
+  const age = document.getElementById("age").value;
+  const disease = document.getElementById("disease").value;
+
+  if (!name || !age || !disease) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  fetch("http://localhost:3000/patients", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name,
+      age,
+      disease,
+      hospital_id
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert("Patient Added Successfully");
+      clearForm();
+    } else {
+      alert("Error adding patient");
+    }
+  })
+  .catch(err => {
+    alert("Server Error");
+  });
+}
+
+function clearForm() {
+  document.getElementById("name").value = "";
+  document.getElementById("age").value = "";
+  document.getElementById("disease").value = "";
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>update Resources</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      background: url("resource-bg.jpg") no-repeat center center;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .glass {
+      width: 380px;
+      padding: 30px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      color: white;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #2196f3;
+      color: white;
+    }
+
+    button:hover {
+      background: #1976d2;
+    }
+
+    .back-btn {
+      background: #f44336;
+    }
+
+    .back-btn:hover {
+      background: #d32f2f;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="glass">
+
+  <h2>Resources</h2>
+
+  <input type="number" id="beds" placeholder="Beds">
+  <input type="number" id="oxygen" placeholder="Oxygen">
+  <input type="number" id="blood" placeholder="Blood Units">
+  <input type="number" id="medicines" placeholder="Medicines">
+
+  <button onclick="updateResources()">update Resources</button>
+  <button class="back-btn" onclick="goBack()">Back</button>
+
+</div>
+
+<script>
+
+if (!localStorage.getItem("hospital_id")) {
+  window.location.href = "login.html";
+}
+
+const hospital_id = localStorage.getItem("hospital_id");
+
+function updateResources() {
+
+  const beds = document.getElementById("beds").value;
+  const oxygen = document.getElementById("oxygen").value;
+  const blood = document.getElementById("blood").value;
+  const medicines = document.getElementById("medicines").value;
+
+  fetch("http://localhost:3000/resources/update", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      hospital_id,
+      beds,
+      oxygen,
+      blood,
+      medicines
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert("Resources Updated Successfully");
+      loadResources();
+    } else {
+      alert("Error updating resources");
+    }
+  })
+  .catch(err => {
+    console.log(err);
+    alert("Server Error");
+  });
+}
+
+function loadResources() {
+
+  fetch(`http://localhost:3000/resources/${hospital_id}`)
+  .then(res => res.json())
+  .then(data => {
+
+    if (data.length > 0) {
+      document.getElementById("beds").value = data[0].beds || 0;
+      document.getElementById("oxygen").value = data[0].oxygen || 0;
+      document.getElementById("blood").value = data[0].blood || 0;
+      document.getElementById("medicines").value = data[0].medicines || 0;
+    }
+  });
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+loadResources();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hospital Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial;
+      background: url("bg.jpg") no-repeat center center / cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .glass {
+      width: 340px;
+      padding: 30px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      text-align: center;
+      color: white;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      background: #2196f3;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .logout {
+      background: #f44336;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="glass">
+
+  <h2>Hospital Dashboard</h2>
+  <p>Hospital ID: <span id="hospitalDisplay"></span></p>
+
+  <button onclick="goToAddPatient()">Add Patient</button>
+  <button onclick="goToUpdateResources()">Update Resources</button>
+  <button onclick="goToPatientList()">View Patient List</button>
+  <button onclick="goToFood()">Food Recommendation</button>
+  <button class="logout" onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+  const hospital_id = localStorage.getItem("hospital_id");
+
+  // PROTECT DASHBOARD
+  if (!hospital_id) {
+    window.location.href = "login.html";
+  }
+
+  document.getElementById("hospitalDisplay").innerText = hospital_id;
+
+  function goToAddPatient() {
+    window.location.href = "addPatient.html";
+  }
+
+  function goToUpdateResources() {
+    window.location.href = "resource-monitoring.html";
+  }
+
+  function goToPatientList() {
+    window.location.href = "patientList.html";
+  }
+
+  function goToFood() {
+    window.location.href = "food.html";
+  }
+
+  function logout() {
+    localStorage.removeItem("hospital_id");
+    window.location.href = "login.html";
+  }
+
+</script>
+
+</body>
+</html>
